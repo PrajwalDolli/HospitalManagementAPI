@@ -153,6 +153,46 @@
     "ReturnTypes": []
   },
   {
+    "ContainingType": "HospitalManagementAPI.Controllers.ReportsController",
+    "Method": "GetAppointmentReport",
+    "RelativePath": "api/Reports/appointments",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HospitalManagementAPI.Controllers.ReportsController",
+    "Method": "GetDoctorAppointmentCounts",
+    "RelativePath": "api/Reports/doctor-count",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HospitalManagementAPI.Controllers.ReportsController",
+    "Method": "GetDuplicateBookings",
+    "RelativePath": "api/Reports/duplicate-bookings",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "HospitalManagementAPI.Controllers.ReportsController",
+    "Method": "GetRevenueBySpecialization",
+    "RelativePath": "api/Reports/revenue",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "HospitalManagementAPI.Controllers.WeatherForecastController",
     "Method": "Get",
     "RelativePath": "WeatherForecast",

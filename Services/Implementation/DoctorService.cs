@@ -1,4 +1,5 @@
 ﻿using HospitalManagementAPI.DTOs;
+using HospitalManagementAPI.Exceptions;
 using HospitalManagementAPI.Models;
 using HospitalManagementAPI.Repositories.Interfaces;
 using HospitalManagementAPI.Services.Interfaces;
@@ -18,8 +19,7 @@ namespace HospitalManagementAPI.Services.Implementation
         {
             if (dto.ConsultationFee < 0)
             {
-                throw new Exception(
-                    "Consultation fee cannot be negative.");
+                throw new DomainValidationException("Consultation fee cannot be negative.");
             }
 
             Doctor doctor = new Doctor

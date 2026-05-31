@@ -1,4 +1,5 @@
 ﻿using HospitalManagementAPI.DTOs;
+using HospitalManagementAPI.Exceptions;
 using HospitalManagementAPI.Models;
 using HospitalManagementAPI.Repositories.Interfaces;
 using HospitalManagementAPI.Services.Interfaces;
@@ -20,7 +21,7 @@ namespace HospitalManagementAPI.Services.Implementation
         {
             if (dto.DOB > DateTime.Today)
             {
-                throw new Exception("Date of birth cannot be in the future.");
+                throw new DomainValidationException("Date of birth cannot be in the future.");
             }
 
             Patient patient = new Patient

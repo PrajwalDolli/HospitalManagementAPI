@@ -144,3 +144,10 @@ C:\Users\prajwal.dolli\OneDrive - Acuvate Software Private Limited\Desktop\Hospi
 C:\Users\prajwal.dolli\OneDrive - Acuvate Software Private Limited\Desktop\Hospital_Appointment_And_Patient_Management_System\HospitalManagementAPI\obj\Debug\net8.0\HospitalManagementAPI.dll
 C:\Users\prajwal.dolli\OneDrive - Acuvate Software Private Limited\Desktop\Hospital_Appointment_And_Patient_Management_System\HospitalManagementAPI\obj\Debug\net8.0\refint\HospitalManagementAPI.dll
 C:\Users\prajwal.dolli\OneDrive - Acuvate Software Private Limited\Desktop\Hospital_Appointment_And_Patient_Management_System\HospitalManagementAPI\obj\Debug\net8.0\HospitalManagementAPI.pdb
+C:\Users\prajwal.dolli\OneDrive - Acuvate Software Private Limited\Desktop\Hospital_Appointment_And_Patient_Management_System\HospitalManagementAPI\bin\Debug\net8.0\HospitalManagementAPI.deps.json
+C:\Users\prajwal.dolli\OneDrive - Acuvate Software Private Limited\Desktop\Hospital_Appointment_And_Patient_Management_System\HospitalManagementAPI\bin\Debug\net8.0\HospitalManagementAPI.runtimeconfig.json
+C:\Users\prajwal.dolli\OneDrive - Acuvate Software Private Limited\Desktop\Hospital_Appointment_And_Patient_Management_System\HospitalManagementAPI\bin\Debug\net8.0\HospitalManagementAPI.dll
+C:\Users\prajwal.dolli\OneDrive - Acuvate Software Private Limited\Desktop\Hospital_Appointment_And_Patient_Management_System\HospitalManagementAPI\bin\Debug\net8.0\HospitalManagementAPI.pdb
+C:\Users\prajwal.dolli\OneDrive - Acuvate Software Private Limited\Desktop\Hospital_Appointment_And_Patient_Management_System\HospitalManagementAPI\obj\Debug\net8.0\HospitalManagementAPI.sourcelink.json
+C:\Users\prajwal.dolli\OneDrive - Acuvate Software Private Limited\Desktop\Hospital_Appointment_And_Patient_Management_System\HospitalManagementAPI\obj\Debug\net8.0\HospitalManagementAPI.genruntimeconfig.cache
+C:\Users\prajwal.dolli\OneDrive - Acuvate Software Private Limited\Desktop\Hospital_Appointment_And_Patient_Management_System\HospitalManagementAPI\obj\Debug\net8.0\ref\HospitalManagementAPI.dll

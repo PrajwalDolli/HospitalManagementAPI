@@ -1,4 +1,5 @@
 ﻿using HospitalManagementAPI.DTOs;
+using HospitalManagementAPI.Exceptions;
 using HospitalManagementAPI.Models;
 using HospitalManagementAPI.Models.Enums;
 using HospitalManagementAPI.Repositories.Interfaces;
@@ -28,8 +29,7 @@ namespace HospitalManagementAPI.Services.Implementation
         {
             if (dto.AppointmentDate <= DateTime.Now)
             {
-                throw new Exception(
-                    "Appointment date must be in the future.");
+                throw new DomainValidationException("Appointment date must be in the future.");
             }
 
             Appointment appointment = new Appointment

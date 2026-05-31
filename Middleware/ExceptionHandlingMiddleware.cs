@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using HospitalManagementAPI.Exceptions;
+using System.Text.Json;
 
 namespace HospitalManagementAPI.Middleware
 {
@@ -25,11 +26,21 @@ namespace HospitalManagementAPI.Middleware
             {
                 _logger.LogError(ex, ex.Message);
 
-                context.Response.StatusCode = 500;
                 context.Response.ContentType = "application/json";
+
+                int statusCode = ex switch
+                {
+                    DomainValidationException => 400,
+                    NotFoundException => 404,
+                    ConflictException => 409,
+                    _ => 500
+                };
+
+                context.Response.StatusCode = statusCode;
 
                 var response = new
                 {
+                    StatusCode = statusCode,
                     Message = ex.Message
                 };
 

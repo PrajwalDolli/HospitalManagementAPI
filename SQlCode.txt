@@ -1,0 +1,617 @@
+﻿--creating database for Hospital Management System
+CREATE DATABASE HospitalManagementDB;
+USE HospitalManagementDB;
+
+
+--creating patients table
+CREATE TABLE Patients
+(
+    PatientId INT PRIMARY KEY IDENTITY(1,1),
+
+    PatientCode VARCHAR(20) NOT NULL UNIQUE,
+
+    FullName VARCHAR(100) NOT NULL,
+
+    DOB DATE NOT NULL,
+
+    Gender VARCHAR(10) NOT NULL,
+
+    Phone VARCHAR(15) NOT NULL UNIQUE,
+
+    Email VARCHAR(100) UNIQUE,
+
+    IsActive BIT NOT NULL DEFAULT 1,
+
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
+
+    CONSTRAINT CK_Patients_Gender
+    CHECK (Gender IN ('Male', 'Female', 'Other'))
+);
+
+--creating doctors table
+CREATE TABLE Doctors
+(
+    DoctorId INT PRIMARY KEY IDENTITY(1,1),
+
+    DoctorCode VARCHAR(20) NOT NULL UNIQUE,
+
+    FullName VARCHAR(100) NOT NULL,
+
+    Specialization VARCHAR(100) NOT NULL,
+
+    Phone VARCHAR(15) NOT NULL UNIQUE,
+
+    ConsultationFee DECIMAL(10,2) NOT NULL,
+
+    IsAvailable BIT NOT NULL DEFAULT 1,
+
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
+
+    CONSTRAINT CK_Doctors_ConsultationFee
+    CHECK (ConsultationFee >= 0)
+);
+
+CREATE TABLE Appointments
+(
+    AppointmentId INT PRIMARY KEY IDENTITY(1,1),
+
+    PatientId INT NOT NULL,
+
+    DoctorId INT NOT NULL,
+
+    AppointmentDate DATETIME NOT NULL,
+
+    Status VARCHAR(20) NOT NULL DEFAULT 'Scheduled',
+
+    CancellationTime DATETIME NULL,
+
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
+
+    CONSTRAINT FK_Appointments_Patients
+    FOREIGN KEY (PatientId)
+    REFERENCES Patients(PatientId),
+
+    CONSTRAINT FK_Appointments_Doctors
+    FOREIGN KEY (DoctorId)
+    REFERENCES Doctors(DoctorId),
+
+    CONSTRAINT CK_Appointments_Status
+    CHECK (Status IN ('Scheduled', 'Completed', 'Cancelled'))
+);
+
+CREATE INDEX IX_Appointments_Doctor_Date
+ON Appointments(DoctorId, AppointmentDate);
+
+CREATE INDEX IX_Doctors_Specialization_Availability
+ON Doctors(Specialization, IsAvailable);
+
+INSERT INTO Patients
+(PatientCode, FullName, DOB, Gender, Phone, Email)
+VALUES
+('P001', 'Rahul Sharma', '1999-05-10', 'Male', '9876543210', 'rahul@gmail.com'),
+
+('P002', 'Priya Reddy', '2000-08-15', 'Female', '9876543211', 'priya@gmail.com');
+
+INSERT INTO Doctors
+(DoctorCode, FullName, Specialization, Phone, ConsultationFee, IsAvailable)
+VALUES
+('D001', 'Dr. Amit Kumar', 'Cardiology', '9999999991', 500, 1),
+
+('D002', 'Dr. Sneha Rao', 'Dermatology', '9999999992', 700, 1);
+
+SELECT * FROM Patients;
+
+SELECT * FROM Doctors;
+
+SELECT * FROM Appointments;
+
+
+--creating procedure to add a patient to the database
+CREATE PROCEDURE sp_AddPatient
+(
+    @PatientCode VARCHAR(20),
+    @FullName VARCHAR(100),
+    @DOB DATE,
+    @Gender VARCHAR(10),
+    @Phone VARCHAR(15),
+    @Email VARCHAR(100)
+)
+AS
+BEGIN
+
+    IF EXISTS (SELECT 1 FROM Patients WHERE Phone = @Phone)
+    BEGIN
+        THROW 50001, 'Phone number already exists', 1;
+    END
+
+    IF @Email IS NOT NULL
+       AND EXISTS (SELECT 1 FROM Patients WHERE Email = @Email)
+    BEGIN
+        THROW 50002, 'Email already exists', 1;
+    END
+
+    INSERT INTO Patients
+    (
+        PatientCode,
+        FullName,
+        DOB,
+        Gender,
+        Phone,
+        Email
+    )
+    VALUES
+    (
+        @PatientCode,
+        @FullName,
+        @DOB,
+        @Gender,
+        @Phone,
+        @Email
+    );
+
+END;
+GO
+
+--Create Update Patient Procedure
+
+CREATE PROCEDURE sp_UpdatePatient
+(
+    @PatientId INT,
+    @FullName VARCHAR(100),
+    @DOB DATE,
+    @Gender VARCHAR(10),
+    @Phone VARCHAR(15),
+    @Email VARCHAR(100)
+)
+AS
+BEGIN
+
+    IF NOT EXISTS
+    (
+        SELECT 1
+        FROM Patients
+        WHERE PatientId = @PatientId
+    )
+    BEGIN
+        THROW 50003, 'Patient not found', 1;
+    END
+
+    IF EXISTS
+    (
+        SELECT 1
+        FROM Patients
+        WHERE Phone = @Phone
+        AND PatientId <> @PatientId
+    )
+    BEGIN
+        THROW 50004, 'Phone number already exists', 1;
+    END
+
+    IF @Email IS NOT NULL
+       AND EXISTS
+       (
+           SELECT 1
+           FROM Patients
+           WHERE Email = @Email
+           AND PatientId <> @PatientId
+       )
+    BEGIN
+        THROW 50005, 'Email already exists', 1;
+    END
+
+    UPDATE Patients
+    SET
+        FullName = @FullName,
+        DOB = @DOB,
+        Gender = @Gender,
+        Phone = @Phone,
+        Email = @Email
+    WHERE PatientId = @PatientId;
+
+END;
+GO
+
+
+--Create Deactivate Patient Procedure
+CREATE PROCEDURE sp_DeactivatePatient
+(
+    @PatientId INT
+)
+AS
+BEGIN
+
+    IF NOT EXISTS
+    (
+        SELECT 1
+        FROM Patients
+        WHERE PatientId = @PatientId
+    )
+    BEGIN
+        THROW 50009, 'Patient not found', 1;
+    END
+
+    UPDATE Patients
+    SET IsActive = 0
+    WHERE PatientId = @PatientId;
+
+END;
+GO
+
+--Create Get Active Patients Procedure
+CREATE PROCEDURE sp_GetActivePatients
+AS
+BEGIN
+
+    SELECT
+        PatientId,
+        PatientCode,
+        FullName,
+        DOB,
+        Gender,
+        Phone,
+        Email
+    FROM Patients
+    WHERE IsActive = 1;
+
+END;
+GO
+
+--1. sp_AddDoctor creating add docor procedure
+CREATE PROCEDURE sp_AddDoctor
+(
+    @DoctorCode VARCHAR(20),
+    @FullName VARCHAR(100),
+    @Specialization VARCHAR(100),
+    @Phone VARCHAR(15),
+    @ConsultationFee DECIMAL(10,2),
+    @IsAvailable BIT
+)
+AS
+BEGIN
+
+    IF EXISTS (SELECT 1 FROM Doctors WHERE Phone = @Phone)
+    BEGIN
+        THROW 50011, 'Phone number already exists', 1;
+    END
+
+    INSERT INTO Doctors
+    (
+        DoctorCode,
+        FullName,
+        Specialization,
+        Phone,
+        ConsultationFee,
+        IsAvailable
+    )
+    VALUES
+    (
+        @DoctorCode,
+        @FullName,
+        @Specialization,
+        @Phone,
+        @ConsultationFee,
+        @IsAvailable
+    );
+
+END;
+GO
+
+--search doctor procedure
+CREATE PROCEDURE sp_SearchDoctors
+(
+    @Specialization VARCHAR(100)
+)
+AS
+BEGIN
+
+    SELECT
+        DoctorId,
+        DoctorCode,
+        FullName,
+        Specialization,
+        Phone,
+        ConsultationFee,
+        IsAvailable
+    FROM Doctors
+    WHERE Specialization = @Specialization
+      AND IsAvailable = 1;
+
+END;
+GO
+
+--searching doctor by id procedure
+CREATE PROCEDURE sp_GetDoctorById
+(
+    @DoctorId INT
+)
+AS
+BEGIN
+
+    SELECT *
+    FROM Doctors
+    WHERE DoctorId = @DoctorId;
+
+END;
+GO
+
+EXEC sp_AddDoctor
+    @DoctorCode='D003',
+    @FullName='Dr. Rajesh',
+    @Specialization='Neurology',
+    @Phone='9999999993',
+    @ConsultationFee=800,
+    @IsAvailable=1;
+
+    EXEC sp_SearchDoctors
+    @Specialization='Cardiology';
+
+    SELECT * FROM Doctors;
+
+    --creating procedure to book appointment
+    CREATE PROCEDURE sp_BookAppointment
+(
+    @PatientId INT,
+    @DoctorId INT,
+    @AppointmentDate DATETIME
+)
+AS
+BEGIN
+    BEGIN TRY
+
+        BEGIN TRANSACTION;
+
+        -- Check patient exists and is active
+        IF NOT EXISTS
+        (
+            SELECT 1
+            FROM Patients
+            WHERE PatientId = @PatientId
+            AND IsActive = 1
+        )
+        BEGIN
+            THROW 50020, 'Patient does not exist or is inactive', 1;
+        END
+
+        -- Check doctor exists
+        IF NOT EXISTS
+        (
+            SELECT 1
+            FROM Doctors
+            WHERE DoctorId = @DoctorId
+        )
+        BEGIN
+            THROW 50021, 'Doctor not found', 1;
+        END
+
+        -- Check doctor availability
+        IF EXISTS
+        (
+            SELECT 1
+            FROM Doctors
+            WHERE DoctorId = @DoctorId
+            AND IsAvailable = 0
+        )
+        BEGIN
+            THROW 50022, 'Doctor is unavailable', 1;
+        END
+
+        -- Check appointment date
+        IF @AppointmentDate <= GETDATE()
+        BEGIN
+            THROW 50023, 'Appointment date must be in the future', 1;
+        END
+
+        INSERT INTO Appointments
+        (
+            PatientId,
+            DoctorId,
+            AppointmentDate,
+            Status
+        )
+        VALUES
+        (
+            @PatientId,
+            @DoctorId,
+            @AppointmentDate,
+            'Scheduled'
+        );
+
+        COMMIT TRANSACTION;
+
+    END TRY
+
+    BEGIN CATCH
+
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+
+        THROW;
+
+    END CATCH
+END;
+GO
+
+EXEC sp_BookAppointment
+    @PatientId = 1,
+    @DoctorId = 1,
+    @AppointmentDate = '2026-07-01 10:00:00';
+
+    SELECT * FROM Appointments;
+
+--creating procedure to cancel appointment
+CREATE PROCEDURE sp_CancelAppointment
+(
+    @AppointmentId INT
+)
+AS
+BEGIN
+
+    IF NOT EXISTS
+    (
+        SELECT 1
+        FROM Appointments
+        WHERE AppointmentId = @AppointmentId
+    )
+    BEGIN
+        THROW 50024, 'Appointment not found', 1;
+    END
+
+    UPDATE Appointments
+    SET
+        Status = 'Cancelled',
+        CancellationTime = GETDATE()
+    WHERE AppointmentId = @AppointmentId
+      AND Status = 'Scheduled';
+
+END;
+GO
+
+--creating procdure to get upcoming appointments
+CREATE PROCEDURE sp_GetUpcomingAppointments
+AS
+BEGIN
+
+    SELECT
+        AppointmentId,
+        PatientId,
+        DoctorId,
+        AppointmentDate,
+        Status
+    FROM Appointments
+    WHERE AppointmentDate BETWEEN GETDATE()
+                             AND DATEADD(DAY, 7, GETDATE())
+    ORDER BY AppointmentDate;
+
+END;
+GO
+
+
+DROP PROCEDURE sp_GetAppointmentsByDoctor;
+
+--creating procedure to get appointments by doctor
+CREATE PROCEDURE sp_GetAppointmentsByDoctor
+(
+    @DoctorId INT
+)
+AS
+BEGIN
+
+    SELECT
+        AppointmentId,
+        PatientId,
+        DoctorId,
+        AppointmentDate,
+        Status
+    FROM Appointments
+    WHERE DoctorId = @DoctorId
+    ORDER BY AppointmentDate;
+
+END;
+GO
+
+--creating procedure to get consolidated appointment report
+CREATE PROCEDURE sp_GetAppointmentReport
+AS
+BEGIN
+
+    SELECT
+        P.FullName AS PatientName,
+        D.FullName AS DoctorName,
+        D.Specialization,
+        A.AppointmentDate,
+        A.Status,
+        D.ConsultationFee
+    FROM Appointments A
+    INNER JOIN Patients P
+        ON A.PatientId = P.PatientId
+    INNER JOIN Doctors D
+        ON A.DoctorId = D.DoctorId
+    ORDER BY A.AppointmentDate;
+
+END;
+GO
+
+--creating procedure to get total appoinments per doctor
+CREATE PROCEDURE sp_GetDoctorAppointmentCounts
+AS
+BEGIN
+
+    SELECT
+        D.DoctorId,
+        D.FullName,
+        COUNT(A.AppointmentId) AS TotalAppointments
+    FROM Doctors D
+    INNER JOIN Appointments A
+        ON D.DoctorId = A.DoctorId
+    GROUP BY
+        D.DoctorId,
+        D.FullName
+    HAVING COUNT(A.AppointmentId) > 2;
+
+END;
+GO
+
+--creating procedure revenue by specialization
+CREATE PROCEDURE sp_GetRevenueBySpecialization
+AS
+BEGIN
+
+    SELECT
+        D.Specialization,
+        SUM(D.ConsultationFee) AS TotalRevenue
+    FROM Doctors D
+    INNER JOIN Appointments A
+        ON D.DoctorId = A.DoctorId
+    WHERE A.Status <> 'Cancelled'
+    GROUP BY D.Specialization;
+
+END;
+GO
+
+--creating procedure for same doctor same date patients
+CREATE PROCEDURE sp_GetDuplicateDoctorBookings
+AS
+BEGIN
+
+    SELECT
+        D.FullName AS DoctorName,
+        CAST(A.AppointmentDate AS DATE) AS AppointmentDay,
+        COUNT(*) AS TotalBookings
+    FROM Appointments A
+    INNER JOIN Doctors D
+        ON A.DoctorId = D.DoctorId
+    GROUP BY
+        D.FullName,
+        CAST(A.AppointmentDate AS DATE)
+    HAVING COUNT(*) > 1;
+
+END;
+GO
+
+SELECT Phone FROM patients;
+
+sp_helptext 'sp_AddPatient'
+
+SELECT PatientId,
+       PatientCode,
+       Phone,
+       Email
+FROM Patients;
+
+EXEC sp_AddPatient
+    @PatientCode = 'PAT9999',
+    @FullName = 'Test User',
+    @DOB = '2000-01-01',
+    @Gender = 'Male',
+    @Phone = '9876543219',
+    @Email = 'abc@test.com';
+
+
+    SELECT *
+FROM Patients;
+
+SELECT * FROM Appointments;
+
+EXEC sp_GetUpcomingAppointments;
+
+exec sp_GetAppointmentsByDoctor 2
